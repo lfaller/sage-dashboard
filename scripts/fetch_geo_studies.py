@@ -14,6 +14,10 @@ Usage:
     # Automated search: last 5 years of human RNA-seq
     python scripts/fetch_geo_studies.py --search --limit 100
 
+    # Automated search: human placenta RNA-seq, last 10 years
+    python scripts/fetch_geo_studies.py --search --years-back 10 --limit 200 \
+        --keywords placenta trophoblast preeclampsia "gestational diabetes" "preterm birth"
+
     # Automated search: last 2 years of mouse RNA-seq
     python scripts/fetch_geo_studies.py --search --organism "Mus musculus" \
         --years-back 2 --limit 50
@@ -162,6 +166,12 @@ def main():
         help="How many years back to search (default: 5)",
     )
     parser.add_argument(
+        "--keywords",
+        nargs="+",
+        default=None,
+        help='Terms ORed together in the search, e.g. --keywords placenta "preterm birth"',
+    )
+    parser.add_argument(
         "--email",
         default="sage-dashboard@example.com",
         help="Email for NCBI Entrez (required by API)",
@@ -207,6 +217,8 @@ def main():
         print(f"Organism: {args.organism}")
         print(f"Study Type: {args.study_type}")
         print(f"Years Back: {args.years_back}")
+        if args.keywords:
+            print(f"Keywords: {', '.join(args.keywords)}")
         print(f"Max Results: {args.limit}")
 
         searcher = EntrezSearcher(email=args.email, rate_limit=args.rate_limit)
@@ -215,6 +227,7 @@ def main():
             study_type=args.study_type,
             years_back=args.years_back,
             max_results=args.limit,
+            keywords=args.keywords,
         )
 
         if not study_ids:

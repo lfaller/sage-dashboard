@@ -55,6 +55,26 @@ class TestEntrezSearcher:
             assert "Expression profiling by high throughput sequencing" in query
             assert "PDAT" in query  # Publication date filter
 
+    def _query_for(self, **kwargs):
+        with patch("sage.entrez_searcher.Entrez") as mock_entrez:
+            mock_entrez.esearch.return_value = MagicMock()
+            mock_entrez.read.return_value = {"IdList": []}
+            EntrezSearcher(email="test@example.com").search_recent_studies(**kwargs)
+            return mock_entrez.esearch.call_args[1]["term"]
+
+    def test_keywords_are_ored_together(self):
+        query = self._query_for(keywords=["placenta", "gestational diabetes"])
+        assert '("placenta"[All Fields] OR "gestational diabetes"[All Fields])' in query
+        assert "Homo sapiens" in query
+
+    def test_no_keywords_leaves_query_unchanged(self):
+        assert "All Fields" not in self._query_for()
+        assert "All Fields" not in self._query_for(keywords=[])
+
+    def test_keyword_quotes_are_stripped(self):
+        query = self._query_for(keywords=['pre"eclampsia', "  "])
+        assert '("preeclampsia"[All Fields])' in query
+
     def test_convert_gds_to_gse(self):
         """Test GDS ID to GSE accession conversion."""
         with patch("sage.entrez_searcher.Entrez") as mock_entrez:
