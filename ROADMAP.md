@@ -1,23 +1,14 @@
 # SAGE Dashboard Development Roadmap
 
-## Current Status: Phase 4B Complete ✅
+## Current Status (v0.11.0)
 
-**What's Done:**
-- ✅ MVP: Poetry setup, CI/CD pipeline, core metrics module
-- ✅ Phase 1A: Supabase integration, study database functions
-- ✅ Phase 1B: Study Search page with advanced filtering & pagination
-- ✅ Phase 2: Disease Explorer with disease mapping & drill-down
-- ✅ Phase 3: Sex inference system with Rescue Finder page
-- ✅ Phase 4A: Real GEO data integration with GEOparse
-- ✅ **Phase 4B: Automated Entrez API querying for dynamic study discovery**
-- ✅ Phase 5: Weekly progress tracking & Trends page with automation
-- ✅ 139 tests passing (88% coverage)
-- ✅ Automated code quality (Black + Ruff)
-- ✅ CHANGELOG.md tracking
-- ✅ Centralized logging configuration
-- ✅ Streamlit Cloud deployment (live at https://sage-dashboard.streamlit.app)
+**Done:** Phases 1-5 (database, search, disease mapping, metadata sex inference, GEO/Entrez
+ingestion, trend tracking), Phase 6A (expression-based inference: model training,
+validation, persistence), and placenta pilot support (fetal sex keys, keyword search,
+NCBI count matrices). 337 tests, 83% coverage. Live at https://sage-dashboard.streamlit.app
 
-**Next Steps:** Phase 6 - Polish & Launch
+**Next:** Validate expression-based inference on real labeled studies using
+`sage.ncbi_counts`, then wire it into Rescue Finder. See CHANGELOG.md for details.
 
 ---
 

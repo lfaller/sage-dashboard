@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
+### Added
+- `--keywords` option for `fetch_geo_studies.py --search` (and `keywords` in
+  `EntrezSearcher.search_recent_studies`) to target topics such as placenta
+- `sage.ncbi_counts`: loads NCBI-generated RNA-seq count matrices and returns CPM for
+  XIST and seven Y-linked marker genes; missing genes are NaN, not 0
+- Sex metadata parser recognizes fetal/offspring keys (`fetal sex`, `infant_gender`,
+  `sex of baby`, ...) and `XX`/`XY`, `girl`/`boy` values
+
+### Changed
+- Fetal/offspring sex keys take precedence over a generic `sex` key in the same sample
+
 ## [0.10.0] - 2026-01-25
 
 ### Added
