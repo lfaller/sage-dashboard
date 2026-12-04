@@ -96,7 +96,10 @@ def fetch_marker_expression(
     try:
         counts = read_counts(_download(counts_url(gse)), compression="gzip")
     except HTTPError as e:
-        if e.code == 404:
+        # Requests redirect to NCBI's FTP mirror, which answers a missing
+        # matrix with 404 or 403
+        missing_on_ftp = e.code == 403 and "ftp.ncbi.nlm.nih.gov" in (e.url or "")
+        if e.code == 404 or missing_on_ftp:
             logger.info(f"No NCBI count matrix for {gse}")
             return None
         raise

@@ -83,6 +83,21 @@ def test_fetch_marker_expression_returns_none_when_unavailable():
         assert fetch_marker_expression("GSE1") is None
 
 
+def test_fetch_returns_none_on_ftp_403():
+    """NCBI's FTP mirror answers some missing matrices with 403."""
+    ftp = "https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/GSE263nnn/x.tsv.gz"
+    err = HTTPError(ftp, 403, "Forbidden", {}, None)
+    with patch("sage.ncbi_counts._download", side_effect=err):
+        assert fetch_marker_expression("GSE263483") is None
+
+
+def test_fetch_raises_on_other_403():
+    err = HTTPError(counts_url("GSE1"), 403, "Forbidden", {}, None)
+    with patch("sage.ncbi_counts._download", side_effect=err):
+        with pytest.raises(HTTPError):
+            fetch_marker_expression("GSE1")
+
+
 def test_fetch_marker_expression_success():
     gz = io.BytesIO(gzip.compress(COUNTS_TSV.encode()))
     with patch("sage.ncbi_counts._download", return_value=gz) as mock_dl:
