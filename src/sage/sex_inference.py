@@ -167,9 +167,12 @@ _SUBJECT = r"(?:fetal|foetal|fetus|foetus|infant|neonatal|newborn|baby|child|off
 _SEP = r"[\s_]+"
 
 # Keys: sex, gender, sample_sex, sex_ch1, plus fetal/offspring variants such as
-# "fetal sex", "infant_gender", "sex of the baby". Delimiters: :, =, |
+# "fetal sex", "infant_gender", "sex of the baby", optionally qualified
+# ("assigned neonatal_sex", "biological sex"). Delimiters: :, =, |
+_QUALIFIER = r"(?:assigned|reported|recorded|biological|genetic|inferred|phenotypic)"
+
 _SEX_PATTERN = re.compile(
-    rf"^\s*(?:(?P<prefix>{_SUBJECT}){_SEP}|sample_)?(?:sex|gender)"
+    rf"^\s*(?:{_QUALIFIER}{_SEP})?(?:(?P<prefix>{_SUBJECT}){_SEP}|sample_)?(?:sex|gender)"
     rf"(?:_ch1|(?P<suffix>{_SEP}of{_SEP}(?:the{_SEP})?{_SUBJECT}))?"
     r"\s*[:=|]\s*(?P<value>.+?)\s*$",
     re.IGNORECASE,

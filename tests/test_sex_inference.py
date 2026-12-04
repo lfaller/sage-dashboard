@@ -519,6 +519,10 @@ class TestExtractFetalSex:
             ("sex of baby: male", "male"),
             ("sex of the fetus: female", "female"),
             ("Sex of infant: Male", "male"),
+            ("assigned neonatal_sex: Female", "female"),
+            ("biological sex: male", "male"),
+            ("Reported fetal sex: M", "male"),
+            ("inferred_sex: female", "female"),
         ],
     )
     def test_fetal_keys(self, char, expected):
