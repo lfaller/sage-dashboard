@@ -1,4 +1,6 @@
 """Tests for sex inference module."""
+import pytest
+
 from sage.sex_inference import (
     analyze_sample_names,
     calculate_confidence,
@@ -496,6 +498,73 @@ class TestExtractSexFromCharacteristics:
         assert extract_sex_from_characteristics(["sexmale"]) is None
         # Empty value
         assert extract_sex_from_characteristics(["sex: "]) is None
+
+
+class TestExtractFetalSex:
+    """Fetal/offspring sex keys and values common in placenta studies."""
+
+    @pytest.mark.parametrize(
+        "char,expected",
+        [
+            ("fetal sex: male", "male"),
+            ("Fetal_sex: Female", "female"),
+            ("foetal sex: F", "female"),
+            ("fetus sex: M", "male"),
+            ("fetal gender: male", "male"),
+            ("infant sex: female", "female"),
+            ("neonatal sex: male", "male"),
+            ("newborn sex: female", "female"),
+            ("baby sex: male", "male"),
+            ("offspring sex: female", "female"),
+            ("sex of baby: male", "male"),
+            ("sex of the fetus: female", "female"),
+            ("Sex of infant: Male", "male"),
+            ("assigned neonatal_sex: Female", "female"),
+            ("biological sex: male", "male"),
+            ("Reported fetal sex: M", "male"),
+            ("inferred_sex: female", "female"),
+        ],
+    )
+    def test_fetal_keys(self, char, expected):
+        from sage.sex_inference import extract_sex_from_characteristics
+
+        assert extract_sex_from_characteristics([char]) == expected
+
+    @pytest.mark.parametrize(
+        "value,expected",
+        [
+            ("XY", "male"),
+            ("xx", "female"),
+            ("boy", "male"),
+            ("Girl", "female"),
+            ("males", "male"),
+            ("Females", "female"),
+        ],
+    )
+    def test_extra_values(self, value, expected):
+        from sage.sex_inference import extract_sex_from_characteristics
+
+        assert extract_sex_from_characteristics([f"fetal sex: {value}"]) == expected
+
+    def test_fetal_key_takes_precedence_over_generic(self):
+        """Placenta samples may list maternal sex and fetal sex; fetal wins."""
+        from sage.sex_inference import extract_sex_from_characteristics
+
+        chars = ["sex: female", "fetal sex: male", "tissue: placenta"]
+        assert extract_sex_from_characteristics(chars) == "male"
+
+    def test_conflicting_fetal_values(self):
+        from sage.sex_inference import extract_sex_from_characteristics
+
+        chars = ["fetal sex: male", "infant sex: female"]
+        assert extract_sex_from_characteristics(chars) is None
+
+    def test_unrelated_keys_not_matched(self):
+        from sage.sex_inference import extract_sex_from_characteristics
+
+        assert extract_sex_from_characteristics(["maternal age: 30"]) is None
+        assert extract_sex_from_characteristics(["sex hormone: estradiol"]) is None
+        assert extract_sex_from_characteristics(["fetal sex: unknown"]) is None
 
 
 class TestAnalyzeSampleCharacteristics:

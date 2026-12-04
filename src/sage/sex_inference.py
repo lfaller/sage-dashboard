@@ -163,6 +163,37 @@ def analyze_sample_names(sample_names: List[str]) -> Dict:
     }
 
 
+_SUBJECT = r"(?:fetal|foetal|fetus|foetus|infant|neonatal|newborn|baby|child|offspring)"
+_SEP = r"[\s_]+"
+
+# Keys: sex, gender, sample_sex, sex_ch1, plus fetal/offspring variants such as
+# "fetal sex", "infant_gender", "sex of the baby", optionally qualified
+# ("assigned neonatal_sex", "biological sex"). Delimiters: :, =, |
+_QUALIFIER = r"(?:assigned|reported|recorded|biological|genetic|inferred|phenotypic)"
+
+_SEX_PATTERN = re.compile(
+    rf"^\s*(?:{_QUALIFIER}{_SEP})?(?:(?P<prefix>{_SUBJECT}){_SEP}|sample_)?(?:sex|gender)"
+    rf"(?:_ch1|(?P<suffix>{_SEP}of{_SEP}(?:the{_SEP})?{_SUBJECT}))?"
+    r"\s*[:=|]\s*(?P<value>.+?)\s*$",
+    re.IGNORECASE,
+)
+
+_SEX_VALUES = {
+    "male": "male",
+    "males": "male",
+    "man": "male",
+    "m": "male",
+    "boy": "male",
+    "xy": "male",
+    "female": "female",
+    "females": "female",
+    "woman": "female",
+    "f": "female",
+    "girl": "female",
+    "xx": "female",
+}
+
+
 def extract_sex_from_characteristics(characteristics: List[str]) -> Optional[str]:
     """Extract sex/gender from characteristics_ch1 list.
 
@@ -174,6 +205,10 @@ def extract_sex_from_characteristics(characteristics: List[str]) -> Optional[str
         - Abbreviated values: "sex: M", "gender: F"
         - Alternate delimiters: "sex=male", "sex|female"
         - Alternate keys: "gender:", "sample_sex:", "sex_ch1:"
+        - Fetal/offspring keys: "fetal sex:", "infant_gender:", "sex of baby:"
+        - Extra values: "XX"/"XY", "girl"/"boy"
+
+    Fetal/offspring keys take precedence over generic sex/gender keys.
 
     Args:
         characteristics: List of characteristics strings (e.g., ["sex: male", "age: 45"])
@@ -184,42 +219,32 @@ def extract_sex_from_characteristics(characteristics: List[str]) -> Optional[str
     if not characteristics:
         return None
 
-    # Pattern to match various key names and delimiters
-    # Keys: sex, gender, sample_sex, sex_ch1 (case-insensitive)
-    # Delimiters: :, =, | with optional whitespace
-    sex_pattern = re.compile(r"^\s*(sex|gender|sample_sex|sex_ch1)\s*[:=|]\s*(.+?)$", re.IGNORECASE)
-
-    found_values = set()
+    generic_values = set()
+    fetal_values = set()
 
     for char in characteristics:
         if not char or not isinstance(char, str):
             continue
 
-        match = sex_pattern.match(char)
+        match = _SEX_PATTERN.match(char)
         if not match:
             continue
 
-        key, value = match.groups()
-        value = value.strip().lower()
+        value = _SEX_VALUES.get(match.group("value").strip().lower())
+        if value is None:
+            continue
 
-        # Handle standard full text values
-        if value in {"male", "man"}:
-            found_values.add("male")
-        elif value in {"female", "woman"}:
-            found_values.add("female")
-        # Handle abbreviated values (single letter, case-insensitive)
-        elif value == "m":
-            found_values.add("male")
-        elif value == "f":
-            found_values.add("female")
-        # Other formats not recognized - skip
+        is_fetal = match.group("prefix") or match.group("suffix")
+        (fetal_values if is_fetal else generic_values).add(value)
 
-    # Return None if conflicting values found
-    if len(found_values) > 1:
+    # Fetal/offspring keys win over generic ones: placenta samples may also
+    # record maternal sex under a generic "sex" key.
+    found_values = fetal_values or generic_values
+
+    # Conflicting values are ambiguous
+    if len(found_values) != 1:
         return None
-
-    # Return the found value or None
-    return found_values.pop() if found_values else None
+    return found_values.pop()
 
 
 def analyze_sample_characteristics(samples_characteristics: List[List[str]]) -> Dict:

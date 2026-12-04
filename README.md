@@ -69,7 +69,7 @@ Your app is now live and accessible to anyone with the URL!
 - **Backend:** Python 3.11+
 - **Database:** Supabase (PostgreSQL) with REST API
 - **Data Source:** NCBI GEO (Gene Expression Omnibus) via GEOparse
-- **Testing:** pytest (301 tests, 83% coverage)
+- **Testing:** pytest (337 tests, 83% coverage)
 - **Code Quality:** Black, Ruff
 - **Dependency Management:** Poetry
 - **CI/CD:** GitHub Actions with auto-formatting
@@ -108,9 +108,18 @@ poetry run python scripts/fetch_geo_studies.py --search --limit 100
 poetry run python scripts/fetch_geo_studies.py --search \
     --organism "Mus musculus" --years-back 2 --limit 50
 
+# Topic search: terms are ORed (here, human placenta RNA-seq, last 10 years)
+poetry run python scripts/fetch_geo_studies.py --search --years-back 10 --limit 200 \
+    --keywords placenta trophoblast preeclampsia "gestational diabetes" "preterm birth"
+
 # Dry run to test
 poetry run python scripts/fetch_geo_studies.py --search --limit 10 --dry-run
 ```
+
+**Expression for sex inference:** most human RNA-seq series have an NCBI-generated
+count matrix. `sage.ncbi_counts.fetch_marker_expression("GSE...")` returns CPM for
+XIST and Y-linked markers (DDX3Y, EIF1AY, KDM5D, RPS4Y1, USP9Y, UTY, ZFY), or `None`
+if NCBI has no matrix for the series.
 
 See [scripts/fetch_geo_studies.py](scripts/fetch_geo_studies.py) for details.
 

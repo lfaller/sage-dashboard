@@ -4,7 +4,7 @@ Uses NCBI E-utilities to query the GEO DataSets database for recent studies
 matching specific organism and study type criteria.
 """
 
-from typing import List
+from typing import List, Optional
 from datetime import datetime, timedelta
 
 from Bio import Entrez
@@ -47,6 +47,7 @@ class EntrezSearcher:
         study_type: str = "RNA-seq",
         years_back: int = 5,
         max_results: int = 500,
+        keywords: Optional[List[str]] = None,
     ) -> List[str]:
         """Search for recent GEO studies matching criteria.
 
@@ -55,6 +56,8 @@ class EntrezSearcher:
             study_type: Study type (must be in STUDY_TYPE_TERMS)
             years_back: How many years back to search (default: 5)
             max_results: Maximum number of results (default: 500)
+            keywords: Optional terms ORed together across all fields
+                (e.g., ["placenta", "preeclampsia"])
 
         Returns:
             List of GEO accession IDs (e.g., ["GSE123456", "GSE789012"])
@@ -75,6 +78,12 @@ class EntrezSearcher:
             raise ValueError("Invalid organism or study_type")
 
         query = f"({organism_term}) AND ({study_type_term}) AND {date_range}"
+
+        terms = [k.replace('"', "").strip() for k in keywords or []]
+        terms = [t for t in terms if t]
+        if terms:
+            keyword_clause = " OR ".join(f'"{t}"[All Fields]' for t in terms)
+            query += f" AND ({keyword_clause})"
 
         logger.info(f"Searching GEO: organism={organism}, type={study_type}, years={years_back}")
         logger.debug(f"Entrez query: {query}")
